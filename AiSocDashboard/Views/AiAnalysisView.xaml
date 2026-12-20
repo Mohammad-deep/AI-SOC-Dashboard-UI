@@ -1,0 +1,228 @@
+<UserControl x:Class="AiSocDashboard.Views.AiAnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AiSocDashboard.Controls"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,18,22,26">
+
+            <DockPanel Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="AI Analysis" Style="{StaticResource PageTitleStyle}" />
+                        <Border Background="#2A154A" BorderBrush="{StaticResource AccentAiPurpleBrush}" BorderThickness="1" CornerRadius="8" Padding="9,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="AI TEAM BACKEND OUTPUTS" Foreground="#D8B4FE" FontSize="10.5" FontWeight="Bold" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="Displays model predictions, separate Anomaly Score &amp; Model Confidence, contributing ML features, and Rules Engine comparison"
+                               Style="{StaticResource MutedCaptionStyle}" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <!-- Sample Prediction Selector -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Evaluated Flow:" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="12.5" />
+                    <ComboBox ItemsSource="{Binding AiResults}" SelectedItem="{Binding SelectedResult}" Style="{StaticResource SocComboBoxStyle}" Width="240" Margin="0,0,8,0">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding ResultId, Mode=OneWay}" FontWeight="Bold" />
+                                    <Run Text=" — " />
+                                    <Run Text="{Binding PredictedClassDisplay, Mode=OneWay}" />
+                                    <Run Text=" (" /><Run Text="{Binding FlowId, Mode=OneWay}" /><Run Text=")" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Content="Refresh" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </DockPanel>
+
+            <controls:DemoDataBanner IsVisibleBanner="{Binding IsDemoData}" Margin="0,0,0,14" />
+
+            <!-- Top 3-Column AI Analysis Workspace -->
+            <Grid Margin="0,0,0,16" DataContext="{Binding SelectedResult}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1.15*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1.1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Card 1: AI Detection Results (Purple AI Accent, Strictly Separate Anomaly Score vs Confidence) -->
+                <Border Grid.Column="0" Style="{StaticResource SocAiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="AI Detection Results" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
+
+                        <Border Background="#182C2A" BorderBrush="{StaticResource StatusGreenBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconCheck}" Fill="{StaticResource StatusGreenBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                                <TextBlock Text="{Binding BinaryClassificationLabel}" Foreground="{StaticResource StatusGreenBrush}" FontWeight="Bold" FontSize="13.5" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Predicted Attack Class" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding PredictedClassDisplay}" FontSize="18" FontWeight="Bold" Foreground="#E9D5FF" Margin="0,2,0,10" />
+
+                                <TextBlock Text="Anomaly Score (Independent)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding AnomalyScoreDisplay}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                <TextBlock Text="Model Confidence (Not Severity)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ModelConfidenceDisplay}" FontSize="20" FontWeight="Bold" Foreground="#C77DFF" Margin="0,2,0,10" />
+
+                                <TextBlock Text="Model Version" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock Text="{Binding ModelVersionDisplay}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock FontSize="11.5" Margin="0,0,0,8">
+                            <Run Text="Flow: " Foreground="{StaticResource TextMutedBrush}" />
+                            <Run Text="{Binding FlowId, Mode=OneWay}" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" />
+                            <Run Text="  |  Predicted At: " Foreground="{StaticResource TextMutedBrush}" />
+                            <Run Text="{Binding TimestampDisplay, Mode=OneWay}" />
+                        </TextBlock>
+
+                        <TextBlock Text="Model Explanation" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,4" />
+                        <Border Background="#100B22" BorderBrush="#3B2366" BorderThickness="1" CornerRadius="8" Padding="10,8">
+                            <TextBlock Text="{Binding ExplanationDisplay}" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 2: Features Overview Panel (Horizontal Importance Bars) -->
+                <Border Grid.Column="2" Style="{StaticResource SocCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Features Overview (Top ML Contributors)" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,4" />
+                        <TextBlock Text="Predictive calculated features only (IP metadata excluded from ML features)" Style="{StaticResource MutedCaptionStyle}" FontSize="11" Margin="0,0,0,12" />
+
+                        <ItemsControl ItemsSource="{Binding TopFeatures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,11">
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding FeatureName}" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock DockPanel.Dock="Right" FontSize="11.5" HorizontalAlignment="Right">
+                                                <Run Text="{Binding ObservedValue, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                <Run Text="  (" Foreground="{StaticResource TextMutedBrush}" />
+                                                <Run Text="{Binding ScoreDisplay, Mode=OneWay}" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" />
+                                                <Run Text=")" Foreground="{StaticResource TextMutedBrush}" />
+                                            </TextBlock>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding PercentageWidth, Mode=OneWay}" Maximum="100" Style="{StaticResource SocProgressBarStyle}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 3: AI vs. Rules Comparison Matrix -->
+                <Border Grid.Column="4" Style="{StaticResource SocCardStyle}">
+                    <StackPanel DataContext="{Binding RulesComparison}">
+                        <TextBlock Text="AI vs. Rules Comparison" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
+
+                        <Border Background="#111C33" BorderBrush="{Binding Agreement, Converter={StaticResource AgreementToBrush}}"
+                                BorderThickness="1.5" CornerRadius="9" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="COMPARISON VERDICT" FontSize="10" Foreground="{StaticResource TextMutedBrush}" FontWeight="Bold" />
+                                <TextBlock Text="{Binding AgreementDisplay}" Foreground="{Binding Agreement, Converter={StaticResource AgreementToBrush}}" FontSize="14.5" FontWeight="Bold" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Existing Rules Engine -->
+                        <Border Background="#0E1A30" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="1. Existing Rules Engine (Operational — 4 Rules)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                                <TextBlock Text="{Binding ExistingRulesResult}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Anomaly Rules Engine -->
+                        <Border Background="#1D190C" BorderBrush="{StaticResource StatusAmberBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="2. Anomaly Rules Engine (anomaly_rules_engine.py)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StatusAmberBrush}" />
+                                <TextBlock Text="{Binding AnomalyRulesStatus}" FontSize="12" Foreground="#FDE68A" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- AI Model -->
+                        <Border Background="#1C1133" BorderBrush="{StaticResource AccentAiPurpleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="3. AI Detection Model" FontSize="11" FontWeight="Bold" Foreground="#D8B4FE" />
+                                <TextBlock Text="{Binding AiModelResult}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Supporting Evidence:" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SupportingEvidenceDisplay}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Bottom Row: Detection History Dual Line Chart + Supported Classes & CTU Validation Reference -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Detection History Chart -->
+                <Border Grid.Column="0" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="225" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="Detection History (AI vs. Rules)" Style="{StaticResource SectionTitleStyle}" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Ellipse Width="8" Height="8" Fill="#9D4EDD" Margin="0,0,5,0" />
+                                <TextBlock Text="AI Detections" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,14,0" />
+                                <Ellipse Width="8" Height="8" Fill="#00F0FF" Margin="0,0,5,0" />
+                                <TextBlock Text="Rule Detections" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <lvc:CartesianChart Grid.Row="1" Series="{Binding DetectionHistorySeries}" XAxes="{Binding HistoryXAxes}" YAxes="{Binding HistoryYAxes}" Background="Transparent" />
+                    </Grid>
+                </Border>
+
+                <!-- Supported Model Classes & Observed CTU-IDSEVAL-6 Reference -->
+                <Border Grid.Column="2" Style="{StaticResource SocCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Supported AI Attack Classes" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding SupportedAttackClasses}" Margin="0,0,0,12">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#201138" BorderBrush="#6B3FA0" BorderThickness="1" CornerRadius="8" Padding="9,4" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding}" Foreground="#E9D5FF" FontSize="11.5" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="CTU-IDSEVAL-6 Existing Rules Engine Benchmark" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,6" />
+                        <DataGrid ItemsSource="{Binding CtuValidationRows}" Style="{StaticResource SocDataGridStyle}" MaxHeight="165" RowHeight="30" FontSize="11.5">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Dataset" Binding="{Binding Dataset}" Width="115" />
+                                <DataGridTextColumn Header="Flows" Binding="{Binding FlowsAnalyzed, StringFormat={}{0:N0}}" Width="75" />
+                                <DataGridTextColumn Header="Alerts" Binding="{Binding AlertsGenerated}" Width="55" />
+                                <DataGridTextColumn Header="Observed Result" Binding="{Binding ObservedNote}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,33 @@
+<Application x:Class="AiSocDashboard.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:AiSocDashboard.ViewModels"
+             xmlns:views="clr-namespace:AiSocDashboard.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DarkSocTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ViewModel-to-View DataTemplate mappings for clean MVVM navigation -->
+            <DataTemplate DataType="{x:Type vm:SocOverviewViewModel}">
+                <views:SocOverviewView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NetworkMonitoringViewModel}">
+                <views:NetworkMonitoringView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AlertsDetectionViewModel}">
+                <views:AlertsDetectionView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:IncidentInvestigationViewModel}">
+                <views:IncidentInvestigationView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AiAnalysisViewModel}">
+                <views:AiAnalysisView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SiemReportsViewModel}">
+                <views:SiemReportsView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

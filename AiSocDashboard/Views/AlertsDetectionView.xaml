@@ -1,0 +1,236 @@
+<UserControl x:Class="AiSocDashboard.Views.AlertsDetectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AiSocDashboard.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,18,22,26">
+
+            <DockPanel Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Alerts &amp; Detection" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Text="Unified alert triage queue across Existing Rules Engine, Anomaly Detection, AI Backend, and SIEM Correlation"
+                               Style="{StaticResource MutedCaptionStyle}" Margin="0,2,0,0" />
+                </StackPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ExportAlertsCommand}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconExport}" Fill="#FFFFFF" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="Export CSV" />
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+
+            <controls:DemoDataBanner IsVisibleBanner="{Binding IsDemoData}" Margin="0,0,0,12" />
+
+            <Border Background="#112A22" BorderBrush="{StaticResource StatusGreenBrush}" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,0,0,12"
+                    Visibility="{Binding StatusBannerMessage, Converter={StaticResource NotNullToVis}}">
+                <TextBlock Text="{Binding StatusBannerMessage}" Foreground="#A7F3D0" FontSize="12" />
+            </Border>
+
+            <!-- 4 Interactive Severity Filter Summary Cards (Custom Dark Template: NEVER flashes white on hover/focus/press) -->
+            <UniformGrid Columns="4" Margin="0,0,0,14">
+                <Button Command="{Binding FilterBySeverityCardCommand}" CommandParameter="Critical"
+                        Style="{StaticResource InteractiveCardButtonStyle}" Margin="0,0,10,0">
+                    <Border Background="#26101B" BorderBrush="{StaticResource StatusRedBrush}" BorderThickness="1" CornerRadius="11" Padding="16,12">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="Critical" Foreground="{StaticResource StatusRedBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding Summary.CriticalCount}" FontSize="26" FontWeight="Bold" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary.CriticalPct, StringFormat={}{0:F1}%}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" FontSize="12" />
+                        </DockPanel>
+                    </Border>
+                </Button>
+
+                <Button Command="{Binding FilterBySeverityCardCommand}" CommandParameter="High"
+                        Style="{StaticResource InteractiveCardButtonStyle}" Margin="5,0,5,0">
+                    <Border Background="#2A180D" BorderBrush="{StaticResource StatusOrangeBrush}" BorderThickness="1" CornerRadius="11" Padding="16,12">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="High" Foreground="{StaticResource StatusOrangeBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding Summary.HighCount}" FontSize="26" FontWeight="Bold" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary.HighPct, StringFormat={}{0:F1}%}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" FontSize="12" />
+                        </DockPanel>
+                    </Border>
+                </Button>
+
+                <Button Command="{Binding FilterBySeverityCardCommand}" CommandParameter="Medium"
+                        Style="{StaticResource InteractiveCardButtonStyle}" Margin="5,0,5,0">
+                    <Border Background="#28210B" BorderBrush="{StaticResource StatusAmberBrush}" BorderThickness="1" CornerRadius="11" Padding="16,12">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="Medium" Foreground="{StaticResource StatusAmberBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding Summary.MediumCount}" FontSize="26" FontWeight="Bold" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary.MediumPct, StringFormat={}{0:F1}%}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" FontSize="12" />
+                        </DockPanel>
+                    </Border>
+                </Button>
+
+                <Button Command="{Binding FilterBySeverityCardCommand}" CommandParameter="Low"
+                        Style="{StaticResource InteractiveCardButtonStyle}" Margin="10,0,0,0">
+                    <Border Background="#0E1C36" BorderBrush="{StaticResource StatusBlueBrush}" BorderThickness="1" CornerRadius="11" Padding="16,12">
+                        <DockPanel>
+                            <StackPanel>
+                                <TextBlock Text="Low" Foreground="{StaticResource StatusBlueBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{Binding Summary.LowCount}" FontSize="26" FontWeight="Bold" />
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary.LowPct, StringFormat={}{0:F1}%}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" FontSize="12" />
+                        </DockPanel>
+                    </Border>
+                </Button>
+            </UniformGrid>
+
+            <!-- Filter Bar with Search Watermark -->
+            <Border Style="{StaticResource SocCardStyle}" Padding="14,10" Margin="0,0,0,14">
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Search Box with Visible Watermark -->
+                    <Grid Width="265" Margin="0,4,10,4">
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SocTextBoxStyle}" Padding="32,7,10,7" />
+                        <Path Data="{StaticResource IconIncident}" Fill="#64748B" Width="13" Height="13" Stretch="Uniform"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="11,0,0,0" IsHitTestVisible="False" />
+                        <TextBlock Text="Search by Alert ID, IP, or detection type..."
+                                   Foreground="#64748B" FontSize="12"
+                                   VerticalAlignment="Center" Margin="32,0,8,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding SearchText, Converter={StaticResource NotNullToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+
+                    <ComboBox ItemsSource="{Binding SourceOptions}" SelectedItem="{Binding SelectedSourceOption}" Style="{StaticResource SocComboBoxStyle}" Width="172" Margin="0,4,10,4" />
+                    <ComboBox ItemsSource="{Binding SeverityOptions}" SelectedItem="{Binding SelectedSeverityOption}" Style="{StaticResource SocComboBoxStyle}" Width="130" Margin="0,4,10,4" />
+                    <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatusOption}" Style="{StaticResource SocComboBoxStyle}" Width="135" Margin="0,4,10,4" />
+                    <ComboBox ItemsSource="{Binding TimeRangeOptions}" SelectedItem="{Binding SelectedTimeRange}" Style="{StaticResource SocComboBoxStyle}" Width="105" Margin="0,4,10,4" />
+                    <Button Content="Apply Filters" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyFiltersCommand}" Margin="0,4,8,4" />
+                    <Button Content="Reset" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFiltersCommand}" Margin="0,4,0,4" />
+                </WrapPanel>
+            </Border>
+
+            <!-- Main Alerts DataGrid + Right Evidence Detail Drawer -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="335" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <DataGrid ItemsSource="{Binding FilteredAlerts}" SelectedItem="{Binding SelectedAlert}"
+                                  Style="{StaticResource SocDataGridStyle}"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                  MaxHeight="480"
+                                  Visibility="{Binding HasNoMatchingAlerts, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Alert ID" Binding="{Binding AlertId}" Width="Auto" MinWidth="108" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Time" Binding="{Binding TimeDisplay}" Width="Auto" MinWidth="82" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTemplateColumn Header="Severity" Width="Auto" MinWidth="90">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Severity, Converter={StaticResource SeverityToBg}}"
+                                                    BorderBrush="{Binding Severity, Converter={StaticResource SeverityToBrush}}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Left" ToolTip="{Binding SeverityDisplay}">
+                                                <TextBlock Text="{Binding SeverityDisplay}" Foreground="{Binding Severity, Converter={StaticResource SeverityToBrush}}" FontSize="11" FontWeight="Bold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Detection Type" Binding="{Binding DetectionType}" Width="*" MinWidth="135" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Source Component" Binding="{Binding SourceComponentDisplay}" Width="Auto" MinWidth="128" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Source IP" Binding="{Binding SourceIp}" Width="Auto" MinWidth="98" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Dest IP" Binding="{Binding DestinationIp}" Width="Auto" MinWidth="94" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Flow ID" Binding="{Binding RelatedFlowId}" Width="Auto" MinWidth="84" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Verification State" Binding="{Binding VerificationDisplay}" Width="Auto" MinWidth="148" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTemplateColumn Header="Status" Width="Auto" MinWidth="112">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Status, Converter={StaticResource AlertStatusToBg}}"
+                                                    BorderBrush="{Binding Status, Converter={StaticResource AlertStatusToBrush}}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Left" ToolTip="{Binding StatusDisplay}">
+                                                <TextBlock Text="{Binding StatusDisplay}" Foreground="{Binding Status, Converter={StaticResource AlertStatusToBrush}}" FontWeight="SemiBold" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <!-- Clean Empty State when multi-criteria filters return 0 rows -->
+                        <Border Background="#0B152B" BorderBrush="#1C3359" BorderThickness="1" CornerRadius="10" Padding="24,36"
+                                Visibility="{Binding HasNoMatchingAlerts, Converter={StaticResource BoolToVis}}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconIncident}" Fill="#64748B" Width="32" Height="32" Stretch="Uniform" Margin="0,0,0,10" />
+                                <TextBlock Text="No alerts match the selected filters" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Try widening the Severity, Source Component, Status, or Time Range criteria." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,14" HorizontalAlignment="Center" />
+                                <Button Content="Reset Filters" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ClearFiltersCommand}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Evidence & Triage Detail Drawer -->
+                <Border Grid.Column="2" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <!-- Drawer Content when an alert is selected -->
+                        <StackPanel Visibility="{Binding SelectedAlert, Converter={StaticResource NotNullToVis}}">
+                            <!-- Grid Header (*, Auto) guarantees zero title/badge overlap -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Alert Evidence Drawer" Style="{StaticResource SectionTitleStyle}"
+                                           Margin="0,0,8,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Background="{Binding SelectedAlert.Severity, Converter={StaticResource SeverityToBg}}"
+                                        BorderBrush="{Binding SelectedAlert.Severity, Converter={StaticResource SeverityToBrush}}"
+                                        BorderThickness="1" CornerRadius="10" Padding="10,3" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedAlert.SeverityDisplay}" Foreground="{Binding SelectedAlert.Severity, Converter={StaticResource SeverityToBrush}}" FontWeight="Bold" FontSize="11" />
+                                </Border>
+                            </Grid>
+
+                            <TextBlock Text="{Binding SelectedAlert.AlertId}" Foreground="{StaticResource AccentCyanBrush}" FontWeight="Bold" FontSize="14" />
+                            <TextBlock Text="{Binding SelectedAlert.DetectionType}" FontSize="15" FontWeight="SemiBold" Margin="0,2,0,8" TextWrapping="Wrap" />
+
+                            <Border Background="#111C33" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock FontSize="12" TextWrapping="Wrap"><Run Text="Triggered By: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding SelectedAlert.RuleOrModelName, Mode=OneWay}" FontWeight="SemiBold" /></TextBlock>
+                                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"><Run Text="Verification State: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding SelectedAlert.VerificationDisplay, Mode=OneWay}" Foreground="{StaticResource StatusAmberBrush}" FontWeight="SemiBold" /></TextBlock>
+                                    <TextBlock FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"><Run Text="Flow / Endpoints: " Foreground="{StaticResource TextMutedBrush}" /><Run Text="{Binding SelectedAlert.RelatedFlowId, Mode=OneWay}" /> (<Run Text="{Binding SelectedAlert.SourceIp, Mode=OneWay}" /> -> <Run Text="{Binding SelectedAlert.DestinationIp, Mode=OneWay}" />)</TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Detection Explanation" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <Border Background="#0A1224" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedAlert.ExplanationDisplay}" FontSize="12" TextWrapping="Wrap" />
+                            </Border>
+
+                            <TextBlock Text="Supporting Evidence" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <Border Background="#0A1224" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,12">
+                                <TextBlock Text="{Binding SelectedAlert.EvidenceDisplay}" FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource AccentCyanBrush}" TextWrapping="Wrap" />
+                            </Border>
+
+                            <TextBlock Text="Update Triage Status" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5" />
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox ItemsSource="{Binding AvailableStatuses}" SelectedItem="{Binding EditableAlertStatus}" Style="{StaticResource SocComboBoxStyle}" Margin="0,0,8,0" />
+                                <Button Grid.Column="1" Content="Save" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SaveAlertStatusCommand}" />
+                            </Grid>
+
+                            <Button Content="Investigate Incident ->" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding InvestigateSelectedAlertCommand}" Padding="14,10" />
+                        </StackPanel>
+
+                        <!-- Empty Drawer Placeholder when 0 alerts match -->
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Visibility="{Binding SelectedAlert, Converter={StaticResource NotNullToVis}, ConverterParameter=Invert}">
+                            <TextBlock Text="No Alert Selected" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Adjust filters or select an alert row to inspect evidence." FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="8,4,8,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

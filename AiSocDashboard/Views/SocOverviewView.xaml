@@ -1,0 +1,625 @@
+<UserControl x:Class="AiSocDashboard.Views.SocOverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:AiSocDashboard.Controls"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="22,18,22,26">
+
+            <!-- Demo Data Integrity Notice -->
+            <controls:DemoDataBanner IsVisibleBanner="{Binding IsDemoData}" Margin="0,0,0,14" />
+
+            <!-- Error Banner (shown only on failure) -->
+            <Border Background="#3B101B" BorderBrush="{StaticResource StatusRedBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,14"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NotNullToVis}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#FCA5A5" FontSize="12.5" TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Hero Banner with GPU-Accelerated 3D Volumetric Globe & Bespoke 72x72 Glowing Shield Emblem -->
+            <Border BorderBrush="{StaticResource CardRimBorderBrush}" BorderThickness="1" CornerRadius="14" ClipToBounds="True" Margin="0,0,0,16" MinHeight="128">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.5">
+                        <GradientStop Color="#081329" Offset="0.0" />
+                        <GradientStop Color="#091733" Offset="0.52" />
+                        <GradientStop Color="#0B224B" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid>
+                    <!-- Ambient Radial Spotlight Pool behind Hero -->
+                    <Border IsHitTestVisible="False" Opacity="0.18">
+                        <Border.Background>
+                            <RadialGradientBrush Center="0.22,0.5" GradientOrigin="0.22,0.5" RadiusX="0.48" RadiusY="0.95">
+                                <GradientStop Color="#00A3FF" Offset="0.0" />
+                                <GradientStop Color="#00050A18" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- Ambient GPU-Accelerated 3D Volumetric Cyber Globe & Constellation Background -->
+                    <controls:CyberGlobeBackgroundControl Opacity="0.82" />
+
+                    <!-- Subtle Left Legibility Scrim behind Title -->
+                    <Border IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop Color="#CC050A18" Offset="0.0" />
+                                <GradientStop Color="#82050A18" Offset="0.46" />
+                                <GradientStop Color="#00050A18" Offset="0.72" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+
+                    <!-- Foreground Hero Content -->
+                    <Grid Margin="24,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Bespoke 72x72 Multi-Layered Glowing Cyber Shield Emblem -->
+                        <Grid Width="92" Height="92" Margin="0,0,18,0" VerticalAlignment="Center">
+                            <Grid.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard Timeline.DesiredFrameRate="30" RepeatBehavior="Forever">
+                                            <DoubleAnimation Storyboard.TargetName="OuterHudRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             From="0" To="360" Duration="0:0:30" />
+                                            <DoubleAnimation Storyboard.TargetName="InnerHudRotate"
+                                                             Storyboard.TargetProperty="Angle"
+                                                             From="360" To="0" Duration="0:0:20" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Grid.Triggers>
+
+                            <!-- Ambient Cyan Radial Halo -->
+                            <Ellipse Width="92" Height="92" IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush Center="0.5,0.5" RadiusX="0.52" RadiusY="0.52">
+                                        <GradientStop Color="#6600E5FF" Offset="0.0" />
+                                        <GradientStop Color="#280077FF" Offset="0.6" />
+                                        <GradientStop Color="#00050A18" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+
+                            <!-- Outer Segmented HUD Tech-Ring with Cyan Glow -->
+                            <Ellipse Width="88" Height="88" Stroke="#38BDF8" StrokeThickness="1.7" StrokeDashArray="7,4,2,4" Opacity="0.88" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#00E5FF" BlurRadius="12" ShadowDepth="0" Opacity="0.75" RenderingBias="Performance" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="OuterHudRotate" Angle="0" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- Counter-Rotating Inner HUD Ring -->
+                            <Ellipse Width="78" Height="78" Stroke="#00D4FF" StrokeThickness="1.0" StrokeDashArray="14,7" Opacity="0.6" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="InnerHudRotate" Angle="0" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+
+                            <!-- Core 72x72 Inner Dark Glass Circle (#071A36) + Sculpted Gradient Shield-Padlock -->
+                            <Border Width="72" Height="72" CornerRadius="36" BorderThickness="1.6">
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#7DD3FC" Offset="0.0" />
+                                        <GradientStop Color="#0284C7" Offset="0.6" />
+                                        <GradientStop Color="#0B2E59" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.35" GradientOrigin="0.5,0.2" RadiusX="0.68" RadiusY="0.68">
+                                        <GradientStop Color="#12386B" Offset="0.0" />
+                                        <GradientStop Color="#071A36" Offset="0.75" />
+                                        <GradientStop Color="#041024" Offset="1.0" />
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                                <Path Data="{StaticResource IconShieldLock}" Width="38" Height="38" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                            <GradientStop Color="#38BDF8" Offset="0.0" />
+                                            <GradientStop Color="#00D4FF" Offset="0.45" />
+                                            <GradientStop Color="#0284C7" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                    <Path.Effect>
+                                        <DropShadowEffect Color="#00E5FF" BlurRadius="15" ShadowDepth="0" Opacity="0.88" RenderingBias="Performance" />
+                                    </Path.Effect>
+                                </Path>
+                            </Border>
+                        </Grid>
+
+                        <!-- Title & Subtitle -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Welcome to " FontSize="24" FontWeight="Bold" Foreground="#FFFFFF" />
+                                <TextBlock Text="AI-Powered SOC" FontSize="24" FontWeight="Bold" Foreground="#00D4FF">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect Color="#00B4FF" BlurRadius="12" ShadowDepth="0" Opacity="0.45" RenderingBias="Performance" />
+                                    </TextBlock.Effect>
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Text="Real-time security monitoring and advanced threat detection"
+                                       Foreground="#94A3B8" FontSize="13" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Telemetry Snapshot & Refresh -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#CC0A162D" BorderBrush="{StaticResource CardRimBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,8" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="PACKETS PROCESSED / SEEN" FontSize="10" Foreground="{StaticResource TextMutedBrush}" FontWeight="SemiBold" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding PacketsProcessed, StringFormat={}{0:N0}}" FontSize="14" FontWeight="Bold" Foreground="#00D4FF" />
+                                        <TextBlock Text=" / " Foreground="{StaticResource TextMutedBrush}" FontSize="13" />
+                                        <TextBlock Text="{Binding PacketsSeen, StringFormat={}{0:N0}}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshDataCommand}" Padding="12,10">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconRefresh}" Fill="#00D4FF" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                    <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Top 4 Luminous Gradient KPI Metric Cards (Translucent Glass 44x44 Icon Badges + Area Shader Sparklines) -->
+            <UniformGrid Columns="4" Margin="0,0,0,16">
+                <!-- 1. Total Flows -->
+                <controls:KpiMetricCard Title="Total Flows"
+                                        ValueText="{Binding TotalFlowsDisplay}"
+                                        DeltaText="{Binding TotalFlowsDelta}"
+                                        AccentBrush="#00D4FF"
+                                        IconBackground="#2500A3FF"
+                                        DeltaBrush="#00E676"
+                                        GlowColor="#00D4FF"
+                                        IconGeometry="{StaticResource IconServer}"
+                                        ClickCommand="{Binding NavigateToPageCommand}"
+                                        ClickParameter="NetworkMonitoring"
+                                        Margin="0,0,10,0">
+                    <controls:KpiMetricCard.CardBackground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0C2D57" Offset="0" />
+                            <GradientStop Color="#081428" Offset="1" />
+                        </LinearGradientBrush>
+                    </controls:KpiMetricCard.CardBackground>
+                </controls:KpiMetricCard>
+
+                <!-- 2. Active Alerts -->
+                <controls:KpiMetricCard Title="Active Alerts"
+                                        ValueText="{Binding ActiveAlertsDisplay}"
+                                        DeltaText="{Binding ActiveAlertsDelta}"
+                                        AccentBrush="#00E676"
+                                        IconBackground="#2500E676"
+                                        DeltaBrush="#00E676"
+                                        GlowColor="#00E676"
+                                        IconGeometry="{StaticResource IconShieldCheck}"
+                                        ClickCommand="{Binding NavigateToPageCommand}"
+                                        ClickParameter="AlertsDetection"
+                                        Margin="5,0,5,0">
+                    <controls:KpiMetricCard.CardBackground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#09332D" Offset="0" />
+                            <GradientStop Color="#081428" Offset="1" />
+                        </LinearGradientBrush>
+                    </controls:KpiMetricCard.CardBackground>
+                </controls:KpiMetricCard>
+
+                <!-- 3. Critical Alerts -->
+                <controls:KpiMetricCard Title="Critical Alerts"
+                                        ValueText="{Binding CriticalAlertsDisplay}"
+                                        DeltaText="{Binding CriticalAlertsDelta}"
+                                        AccentBrush="#FF1744"
+                                        IconBackground="#25FF1744"
+                                        DeltaBrush="#00E676"
+                                        GlowColor="#FF1744"
+                                        IconGeometry="{StaticResource IconWarning}"
+                                        ClickCommand="{Binding NavigateToPageCommand}"
+                                        ClickParameter="AlertsDetection"
+                                        Margin="5,0,5,0">
+                    <controls:KpiMetricCard.CardBackground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#3B101D" Offset="0" />
+                            <GradientStop Color="#081428" Offset="1" />
+                        </LinearGradientBrush>
+                    </controls:KpiMetricCard.CardBackground>
+                </controls:KpiMetricCard>
+
+                <!-- 4. AI Detections -->
+                <controls:KpiMetricCard Title="AI Detections"
+                                        ValueText="{Binding AiDetectionsDisplay}"
+                                        DeltaText="{Binding AiDetectionsDelta}"
+                                        AccentBrush="#A855F7"
+                                        IconBackground="#25A855F7"
+                                        DeltaBrush="#00E676"
+                                        GlowColor="#A855F7"
+                                        IconGeometry="{StaticResource IconAiBrain}"
+                                        ClickCommand="{Binding NavigateToPageCommand}"
+                                        ClickParameter="AiAnalysis"
+                                        Margin="10,0,0,0">
+                    <controls:KpiMetricCard.CardBackground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#29134A" Offset="0" />
+                            <GradientStop Color="#081428" Offset="1" />
+                        </LinearGradientBrush>
+                    </controls:KpiMetricCard.CardBackground>
+                </controls:KpiMetricCard>
+            </UniformGrid>
+
+            <!-- Independent Module Component Status Strip -->
+            <Border Style="{StaticResource SocCardStyle}" Padding="14,12" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="SOC Component Pipeline Status (Independent States)"
+                                   Style="{StaticResource SectionTitleStyle}" FontSize="13.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding LastUpdatedDisplay, StringFormat=Last Check: {0}}"
+                                   Style="{StaticResource MutedCaptionStyle}" FontSize="11.5" Margin="16,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding ModuleStatuses}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#111C33" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="10,8" Margin="0,0,8,0">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Ellipse Width="8" Height="8" Fill="{Binding Status, Converter={StaticResource ModuleStatusToBrush}}" DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding StatusDisplay}" Foreground="{Binding Status, Converter={StaticResource ModuleStatusToBrush}}" FontSize="11.5" FontWeight="Bold" Margin="0,4,0,2" />
+                                        <TextBlock Text="{Binding ComponentDetail}" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Notes}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Middle Row: Network Activity Chart + Security Posture Gauge -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.1*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Network Activity Chart -->
+                <Border Grid.Column="0" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="245" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconSiem}" Fill="{StaticResource AccentCyanBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                                <TextBlock Text="Network Activity" Style="{StaticResource SectionTitleStyle}" />
+                                <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+                                    <Ellipse Width="8" Height="8" Fill="#00D4FF" Margin="0,0,5,0" />
+                                    <TextBlock Text="Total Traffic" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,14,0" />
+                                    <Ellipse Width="8" Height="8" Fill="#00E676" Margin="0,0,5,0" />
+                                    <TextBlock Text="Suspicious Traffic" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="1h" Command="{Binding SelectTimeframeCommand}" CommandParameter="1h" Margin="0,0,4,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillToggleButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedTimeframe}" Value="1h">
+                                                    <Setter Property="Tag" Value="Selected" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="6h" Command="{Binding SelectTimeframeCommand}" CommandParameter="6h" Margin="0,0,4,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillToggleButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedTimeframe}" Value="6h">
+                                                    <Setter Property="Tag" Value="Selected" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="24h" Command="{Binding SelectTimeframeCommand}" CommandParameter="24h" Margin="0,0,4,0">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillToggleButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedTimeframe}" Value="24h">
+                                                    <Setter Property="Tag" Value="Selected" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Content="7d" Command="{Binding SelectTimeframeCommand}" CommandParameter="7d">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillToggleButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SelectedTimeframe}" Value="7d">
+                                                    <Setter Property="Tag" Value="Selected" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <lvc:CartesianChart Grid.Row="1"
+                                            Series="{Binding NetworkActivitySeries}"
+                                            XAxes="{Binding NetworkActivityXAxes}"
+                                            YAxes="{Binding NetworkActivityYAxes}"
+                                            Background="Transparent" />
+                    </Grid>
+                </Border>
+
+                <!-- Security Posture Gauge -->
+                <Border Grid.Column="2" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Path Data="{StaticResource IconShieldLock}" Fill="{StaticResource AccentCyanBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                            <TextBlock Text="Security Posture" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 15px Rounded-Cap Glowing Emerald Security Posture Gauge -->
+                            <Grid Width="144" Height="144" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Canvas Width="144" Height="144">
+                                    <!-- Dark circular track -->
+                                    <Ellipse Width="112" Height="112" Canvas.Left="16" Canvas.Top="16"
+                                             Stroke="#132645" StrokeThickness="15" />
+                                    <!-- Vivid #00E676 15px arc with rounded caps + soft green DropShadowEffect -->
+                                    <Path Data="{Binding PostureScoreValue, Converter={StaticResource ScoreToArc}}"
+                                          Stroke="#00E676" StrokeThickness="15"
+                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                                        <Path.Effect>
+                                            <DropShadowEffect Color="#00E676" BlurRadius="16" ShadowDepth="0" Opacity="0.62" RenderingBias="Performance" />
+                                        </Path.Effect>
+                                    </Path>
+                                </Canvas>
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock Text="{Binding PostureScoreDisplay}" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{Binding PostureLabel}" FontSize="12" Foreground="#00E676" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <ItemsControl ItemsSource="{Binding PostureChecks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="0" Data="{StaticResource IconCheck}" Fill="{Binding IsHealthy, Converter={StaticResource HealthBrush}}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Top" Margin="0,2,7,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" ToolTip="{Binding Label}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- 28-Bar Blue-to-Cyan Gradient Signal Equalizer -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="28" Margin="0,12,2,0" Opacity="0.88" IsHitTestVisible="False">
+                                    <Border Width="2.5" Height="6" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="9" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="13" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="8" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="15" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="11" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="19" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="14" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="10" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="17" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="23" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="16" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="12" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="20" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="26" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="18" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="13" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="21" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="15" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="11" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="19" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="24" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="16" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="12" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="17" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="13" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="9" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" Margin="0,0,2,0" />
+                                    <Border Width="2.5" Height="6" VerticalAlignment="Bottom" CornerRadius="1.5" Background="{StaticResource EqualizerBarBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="#101B33" CornerRadius="8" Padding="10,7" Margin="0,10,0,0">
+                            <UniformGrid Columns="3">
+                                <StackPanel>
+                                    <TextBlock Text="Active Flows" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding ActiveFlows, StringFormat={}{0:N0}}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Capture Err" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding CaptureErrors}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource StatusGreenBrush}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="Proc Err" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{Binding ProcessingErrors}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource StatusAmberBrush}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Bottom Row: Severity Donut + Recent Security Alerts Table + Active Detection Sources -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="2.1*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="0.95*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Alert Severity Distribution -->
+                <Border Grid.Column="0" Style="{StaticResource SocCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Alert Severity Distribution" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12" />
+                        <Grid Height="155">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="130" Height="130" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <lvc:PieChart Series="{Binding SeverityDonutSeries}" InitialRotation="-90" Background="Transparent" />
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock Text="{Binding TotalSeverityCount}" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Total" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <DockPanel Margin="0,4">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource StatusRedBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Critical" FontSize="12" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SeveritySummary.CriticalCount}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource StatusOrangeBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="High" FontSize="12" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SeveritySummary.HighCount}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource StatusAmberBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Medium" FontSize="12" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SeveritySummary.MediumCount}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource StatusBlueBrush}" Margin="0,0,6,0" />
+                                    <TextBlock Text="Low" FontSize="12" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SeveritySummary.LowCount}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent Security Alerts -->
+                <Border Grid.Column="2" Style="{StaticResource SocCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconAlerts}" Fill="{StaticResource AccentBlueBrush}" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                                <TextBlock Text="Recent Security Alerts" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock Text=" (click row to investigate)" Style="{StaticResource MutedCaptionStyle}" VerticalAlignment="Center" Margin="6,1,0,0" />
+                            </StackPanel>
+                            <Button DockPanel.Dock="Right" Content="View All ->" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" FontSize="11.5"
+                                    Command="{Binding NavigateToPageCommand}" CommandParameter="AlertsDetection" HorizontalAlignment="Right" />
+                        </DockPanel>
+
+                        <DataGrid Grid.Row="1" ItemsSource="{Binding RecentAlerts}" Style="{StaticResource SocDataGridStyle}"
+                                  MaxHeight="240" MouseDoubleClick="RecentAlertsGrid_MouseDoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Time" Binding="{Binding TimeDisplay}" Width="88" MinWidth="82" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTemplateColumn Header="Severity" Width="96" MinWidth="92">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Severity, Converter={StaticResource SeverityToBg}}"
+                                                    BorderBrush="{Binding Severity, Converter={StaticResource SeverityToBrush}}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Left" ToolTip="{Binding SeverityDisplay}">
+                                                <TextBlock Text="{Binding SeverityDisplay}" Foreground="{Binding Severity, Converter={StaticResource SeverityToBrush}}" FontSize="11" FontWeight="Bold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Detection Type" Binding="{Binding DetectionType}" Width="*" MinWidth="125" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Source IP" Binding="{Binding SourceIp}" Width="106" MinWidth="96" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTextColumn Header="Component" Binding="{Binding SourceComponentDisplay}" Width="135" MinWidth="115" ElementStyle="{StaticResource SocGridEllipsisTextStyle}" />
+                                <DataGridTemplateColumn Header="Status" Width="116" MinWidth="108">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{Binding Status, Converter={StaticResource AlertStatusToBg}}"
+                                                    BorderBrush="{Binding Status, Converter={StaticResource AlertStatusToBrush}}"
+                                                    BorderThickness="1" CornerRadius="10" Padding="10,3" HorizontalAlignment="Left" ToolTip="{Binding StatusDisplay}">
+                                                <TextBlock Text="{Binding StatusDisplay}" Foreground="{Binding Status, Converter={StaticResource AlertStatusToBrush}}" FontWeight="SemiBold" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="" Width="82" MinWidth="78">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="Inspect" Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" FontSize="11"
+                                                    Command="{Binding DataContext.OpenAlertIncidentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Active Detection Sources -->
+                <Border Grid.Column="4" Style="{StaticResource SocCardStyle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Path Data="{StaticResource IconActiveNodes}" Fill="{StaticResource AccentAiPurpleBrush}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Active Detection Sources" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding ModuleStatuses}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#101B33" CornerRadius="8" Padding="10,8" Margin="0,0,0,7">
+                                        <DockPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Ellipse Width="7" Height="7" Fill="{Binding Status, Converter={StaticResource ModuleStatusToBrush}}" Margin="0,0,5,0" />
+                                                <TextBlock Text="{Binding StatusDisplay}" Foreground="{Binding Status, Converter={StaticResource ModuleStatusToBrush}}" FontSize="11" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,91 @@
+<UserControl x:Class="AiSocDashboard.Controls.KpiMetricCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button Command="{Binding ClickCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            CommandParameter="{Binding ClickParameter, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            FocusVisualStyle="{x:Null}"
+            Cursor="Hand" BorderThickness="0" Background="Transparent" Padding="0">
+        <Button.Template>
+            <ControlTemplate TargetType="Button">
+                <Border x:Name="CardRoot"
+                        Background="{Binding CardBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        BorderBrush="{Binding BorderGlowBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        ClipToBounds="True">
+                    <Grid>
+                        <!-- Specular top-edge bevel highlight -->
+                        <Border Height="1" VerticalAlignment="Top" Margin="10,0,10,0" IsHitTestVisible="False" Opacity="0.52">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="#00FFFFFF" Offset="0.0" />
+                                    <GradientStop Color="#AAFFFFFF" Offset="0.45" />
+                                    <GradientStop Color="#00FFFFFF" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- Subtle ambient bottom-right radial sheen -->
+                        <Border IsHitTestVisible="False" Opacity="0.28" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="144" Height="84"
+                                Background="{Binding AmbientGlowBrush, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+
+                        <!-- Glowing Area-Shader Sparkline anchored in the bottom-right corner -->
+                        <Canvas Width="100" Height="38" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,8" IsHitTestVisible="False">
+                            <Polygon Points="{Binding SparklineAreaPoints, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                     Fill="{Binding SparklineAreaBrush, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <Polyline Points="{Binding SparklinePoints, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      Stroke="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      StrokeThickness="2.0"
+                                      StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Effect="{Binding SparklineGlowEffect, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        </Canvas>
+
+                        <!-- Foreground Card Content -->
+                        <Grid Margin="16,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- 44x44 Translucent Tinted Glass Icon Badge with Matching Border & Icon Glow -->
+                            <Border Width="44" Height="44" CornerRadius="11"
+                                    Background="{Binding IconBackground, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    BorderBrush="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    BorderThickness="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <Path Data="{Binding IconGeometry, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      Fill="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      Width="22" Height="22" Stretch="Uniform"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                      Effect="{Binding IconGlowEffect, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            </Border>
+
+                            <!-- Title, Bold White Metric & Delta -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           Foreground="#CBD5E1" FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding ValueText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           Foreground="#FFFFFF" FontSize="27" FontWeight="Bold" Margin="0,1,0,2" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="↑ "
+                                               Foreground="{Binding DeltaBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               FontSize="12" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding DeltaText, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               Foreground="{Binding DeltaBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                               FontSize="12" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="CardRoot" Property="BorderBrush" Value="{Binding AccentBrush, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                        <Setter TargetName="CardRoot" Property="BorderThickness" Value="1.35" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+        </Button.Template>
+    </Button>
+</UserControl>

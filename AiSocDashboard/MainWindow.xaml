@@ -1,0 +1,346 @@
+<Window x:Class="AiSocDashboard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:AiSocDashboard.Controls"
+        xmlns:views="clr-namespace:AiSocDashboard.Views"
+        Title="AI-Powered SOC — Windows Desktop Dashboard"
+        Width="1480" Height="880"
+        MinWidth="1280" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ==================== LEFT NAVIGATION SIDEBAR ==================== -->
+        <Border Grid.Column="0" Background="{StaticResource BgSidebarBrush}" BorderBrush="#162440" BorderThickness="0,0,1,0">
+            <DockPanel LastChildFill="True">
+
+                <!-- App Logo Header -->
+                <Border DockPanel.Dock="Top" Padding="18,18,16,16" BorderBrush="#131E36" BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="42" Height="42" CornerRadius="11" Background="#12274B" BorderBrush="{StaticResource AccentCyanBrush}" BorderThickness="1.5" Margin="0,0,12,0">
+                            <Path Data="{StaticResource IconShieldLock}" Fill="{StaticResource AccentCyanBrush}" Width="23" Height="23" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="AI-Powered" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="SOC" FontSize="16" FontWeight="ExtraBold" Foreground="{StaticResource AccentCyanBrush}" Margin="0,-3,0,0" />
+                            <TextBlock Text="Secure • Detect • Respond" FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bottom System Status Widget + Ambient Sidebar Network Mesh -->
+                <StackPanel DockPanel.Dock="Bottom">
+                    <!-- Subtle Pulsing Blue Neural/Network Wireframe Mesh Texture -->
+                    <controls:SidebarNetworkMeshControl Margin="0,0,0,-8" />
+
+                    <!-- System Status Card -->
+                    <Border Margin="12,0,12,14" Background="#0C162B" BorderBrush="#1C355E" BorderThickness="1" CornerRadius="11" Padding="12,11">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <Ellipse Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource StatusGreenBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBackendOffline}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource StatusRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="System Status" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding SystemStatusLabel}" FontSize="11.5" FontWeight="Bold" Margin="15,0,0,8" TextTrimming="CharacterEllipsis">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource StatusGreenBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsBackendOffline}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource StatusRedBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <!-- Mini Operational Area Sparkline -->
+                            <Border Background="#071021" BorderBrush="#142646" BorderThickness="1" CornerRadius="7" Padding="6,4" Margin="0,0,0,8">
+                                <Canvas Height="30">
+                                    <Polygon Points="0,30 0,24 22,20 42,22 64,15 86,18 108,12 130,15 152,9 176,14 198,8 198,30">
+                                        <Polygon.Fill>
+                                            <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                                <GradientStop Color="#6600E676" Offset="0" />
+                                                <GradientStop Color="#0000E676" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Polygon.Fill>
+                                    </Polygon>
+                                    <Polyline Points="0,24 22,20 42,22 64,15 86,18 108,12 130,15 152,9 176,14 198,8"
+                                              Stroke="{StaticResource StatusGreenBrush}" StrokeThickness="2" StrokeLineJoin="Round" />
+                                </Canvas>
+                            </Border>
+
+                            <TextBlock Text="Last Update" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="{Binding LastUpdateDisplay}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Six Core Navigation Destinations -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="SOC WORKSPACE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="20,2,0,8" />
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="Overview">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="Overview"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconOverview}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="SOC Overview" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="NetworkMonitoring">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="NetworkMonitoring"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconNetwork}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="Network Monitoring" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="AlertsDetection">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="AlertsDetection"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <DockPanel Width="195">
+                                <Border DockPanel.Dock="Right" Background="{StaticResource StatusRedBrush}" CornerRadius="9" Padding="6,1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding UnreadAlertBadgeCount}" Foreground="#FFFFFF" FontSize="10.5" FontWeight="Bold" />
+                                </Border>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconAlerts}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                    <TextBlock Text="Alerts &amp; Detection" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="IncidentInvestigation">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="IncidentInvestigation"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconIncident}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="Incident Investigation" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="AiAnalysis">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="AiAnalysis"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconAiBrain}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="AI Analysis" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding NavigateCommand}" CommandParameter="SiemReports">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding CurrentPage}" Value="SiemReports"><Setter Property="Tag" Value="Active" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconSiem}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="16" Height="16" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="SIEM &amp; Reports" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ==================== MAIN AREA (TOP BAR + PAGE CONTENT) ==================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="64" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Top Header Bar -->
+            <Border Grid.Row="0" Background="#0A1124" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" Padding="22,0">
+                <DockPanel VerticalAlignment="Center">
+
+                    <!-- Global Search Input -->
+                    <Grid Width="390" HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBox x:Name="GlobalSearchBox"
+                                 Text="{Binding GlobalSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SocTextBoxStyle}"
+                                 Padding="34,7,10,7"
+                                 KeyDown="GlobalSearchBox_KeyDown" />
+                        <Path Data="{StaticResource IconIncident}" Fill="{StaticResource TextMutedBrush}" Width="14" Height="14" Stretch="Uniform"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False" />
+                        <TextBlock Text="Search for alerts, flows, or IP addresses..."
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12.5"
+                                   VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False"
+                                   Visibility="{Binding GlobalSearchText, Converter={StaticResource NotNullToVis}, ConverterParameter=Invert}" />
+                    </Grid>
+
+                    <!-- Right Status Pills, Clock & Profile Avatar -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+
+                        <!-- Demo Mode / Live API Toggle Pill (Custom Dark Button Style: zero white hover/focus box) -->
+                        <Button Command="{Binding ToggleDemoModeCommand}" Style="{StaticResource InteractiveCardButtonStyle}" Margin="0,0,10,0"
+                                ToolTip="Click to toggle between Demo / Mock Mode and Live Backend API Mode">
+                            <Border CornerRadius="12" Padding="11,5" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#10253B" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentCyanBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDemoMode}" Value="True">
+                                                <Setter Property="Background" Value="#2D2209" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource StatusAmberBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock FontSize="11.5" FontWeight="Bold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="LIVE BACKEND MODE" />
+                                            <Setter Property="Foreground" Value="{StaticResource AccentCyanBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsDemoMode}" Value="True">
+                                                    <Setter Property="Text" Value="DEMO MODE (MOCK)" />
+                                                    <Setter Property="Foreground" Value="{StaticResource StatusAmberBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </Button>
+
+                        <!-- Live Monitoring / Connected / Backend Offline Status Pill -->
+                        <Border CornerRadius="14" Padding="11,5" BorderThickness="1" Margin="0,0,12,0">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#0E2920" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource StatusGreenBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsBackendOffline}" Value="True">
+                                            <Setter Property="Background" Value="#31101A" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource StatusRedBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{StaticResource StatusGreenBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBackendOffline}" Value="True">
+                                                    <Setter Property="Fill" Value="{StaticResource StatusRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="{Binding MonitoringBadgeText}" FontSize="11.5" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource StatusGreenBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBackendOffline}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource StatusRedBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Live Clock -->
+                        <Border Background="#111C33" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="11,5" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding CurrentClockDisplay}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Analyst Profile Avatar -->
+                        <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentBlueBrush}" ToolTip="{Binding AnalystName}">
+                            <TextBlock Text="{Binding AnalystInitials}" Foreground="#FFFFFF" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Active Page View Host with Atmospheric Canvas Spotlights -->
+            <Grid Grid.Row="1">
+                <!-- Subtle non-interactive ambient radial spotlights on midnight canvas -->
+                <Canvas IsHitTestVisible="False" ClipToBounds="True">
+                    <Ellipse Width="780" Height="420" Canvas.Left="40" Canvas.Top="-140" Opacity="0.18">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#00A3FF" Offset="0.0" />
+                                <GradientStop Color="#00050A18" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="720" Height="420" Canvas.Left="540" Canvas.Top="-120" Opacity="0.18">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#1E40AF" Offset="0.0" />
+                                <GradientStop Color="#00050A18" Offset="1.0" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                </Canvas>
+
+                <!-- Cached 6 Page Views (Pre-instantiated in memory for <20ms instant switching with zero LiveCharts2 teardown) -->
+                <views:SocOverviewView DataContext="{Binding OverviewVm}"
+                                       Visibility="{Binding DataContext.IsOverviewActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                <views:NetworkMonitoringView DataContext="{Binding NetworkVm}"
+                                             Visibility="{Binding DataContext.IsNetworkActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                <views:AlertsDetectionView DataContext="{Binding AlertsVm}"
+                                           Visibility="{Binding DataContext.IsAlertsActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                <views:IncidentInvestigationView DataContext="{Binding IncidentVm}"
+                                                 Visibility="{Binding DataContext.IsIncidentActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                <views:AiAnalysisView DataContext="{Binding AiVm}"
+                                      Visibility="{Binding DataContext.IsAiActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                <views:SiemReportsView DataContext="{Binding SiemVm}"
+                                       Visibility="{Binding DataContext.IsSiemActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
